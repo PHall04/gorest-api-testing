@@ -5,9 +5,10 @@ import com.phall04.gorest.model.User;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
+import java.util.Map;
+
 import static io.restassured.RestAssured.given;
 
-//A class representing the UserEndpoint of GOREST
 public class UserClient {
 
     private RequestSpecification baseRequest() {
@@ -21,8 +22,22 @@ public class UserClient {
                 .header("Authorization", "Bearer " + Config.token());
     }
 
+    public Response getUser(String id) {
+        return authenticatedRequest().when().get("/users/{id}", id);
+    }
     public Response getUsers() {
-        return baseRequest().when().get("/users");
+        return getUsers(Map.of());
+    }
+
+    public Response getUsers(Map<String, String> params) {
+        return baseRequest()
+                .queryParams(params)
+                .when()
+                .get("/users");
+    }
+
+    public Response getUsersWithParam(String name, String value) {
+        return getUsers(Map.of(name, value));
     }
 
     public Response createUser(User user) {
@@ -33,9 +48,32 @@ public class UserClient {
                 .post("/users");
     }
 
-    public Response deleteUser(String id) {
+    public Response updateUser(String id, User changes) {
         return authenticatedRequest()
+                .contentType(ContentType.JSON)
+                .body(changes)
                 .when()
-                .delete("/users/" + id);
+                .patch("/users/{id}", id);
+    }
+
+    public Response deleteUser(String id) {
+        return authenticatedRequest().when().delete("/users/{id}", id);
+    }
+
+    public Response createUserWithoutToken(User user) {
+        return baseRequest()
+                .contentType(ContentType.JSON)
+                .body(user)
+                .when()
+                .post("/users");
+    }
+
+    public Response createUserWithToken(User user, String token) {
+        return baseRequest()
+                .header("Authorization", "Bearer " + token)
+                .contentType(ContentType.JSON)
+                .body(user)
+                .when()
+                .post("/users");
     }
 }
