@@ -11,6 +11,8 @@ You can run the tests in two ways:
 
 ## 1. Clone the repository
 
+PowerShell or Git Bash:
+
 ```bash
 git clone https://github.com/PHall04/gorest-api-testing.git
 cd gorest-api-testing
@@ -20,7 +22,7 @@ cd gorest-api-testing
 
 Create a GoREST access token with the `users:read` and `users:write` scopes on
 your GoREST account. Then create a file called `.env` in the project root
-containing:
+containing the line below. This is file content, not a command:
 
 ```text
 GOREST_TOKEN=your-token
@@ -47,7 +49,7 @@ This runs every scenario, including known defects, which are expected to fail.
 To skip them:
 
 1. Open **Run → Edit Configurations** and select `RunCucumberTests`.
-2. Add this to **VM options**:
+2. Add this to **VM options**. This goes in IntelliJ, not a terminal:
 
    ```text
    -Dcucumber.filter.tags="not @known-defect"
@@ -72,6 +74,8 @@ open and running.
 
 ### Build the image
 
+PowerShell or Git Bash:
+
 ```bash
 docker build -t gorest-tests .
 ```
@@ -80,32 +84,34 @@ Rebuild after any change to the tests or `pom.xml`.
 
 ### Run the tests
 
-Use the command for your shell, as they are NOT interchangeable.
+Use the command for your shell, as they are NOT interchangeable. If you are not
+sure which you are in, a PowerShell prompt starts with `PS`.
 
-PowerShell:
+PowerShell only:
 
 ```powershell
 docker run --rm --env-file .env -v "${PWD}/reports:/reports" gorest-tests
 ```
 
-Git Bash:
+Git Bash only:
 
 ```bash
 MSYS_NO_PATHCONV=1 docker run --rm --env-file .env -v "$(pwd -W)/reports:/reports" gorest-tests
 ```
 
-macOS or Linux:
+macOS or Linux terminal only:
 
 ```bash
 docker run --rm --env-file .env -v "$(pwd)/reports:/reports" gorest-tests
 ```
 
 This runs every scenario except known defects. To change which tests run, add
-`-e TAGS="..."` before `gorest-tests`, i.e. `-e TAGS="@smoke"`.
+`-e TAGS="..."` before `gorest-tests`, i.e. `-e TAGS="@smoke"`. This works the
+same in every shell.
 
 **Reports:** `reports/cucumber-report.html`
 
-To remove the image when you are done:
+To remove the image when you are done (PowerShell or Git Bash):
 
 ```bash
 docker rmi gorest-tests
